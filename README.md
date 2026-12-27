@@ -6,7 +6,7 @@ Projeto de estudo de dashboard de vendas para praticar Excel (e, se quiser, Powe
 
 > Todos os dados são fictícios — vendedores, produtos e valores inventados só para estudo.
 
-Uma observação honesta: este repositório não traz uma planilha `.xlsx` pronta. Ele traz a base em CSV e o roteiro abaixo, com as fórmulas e os resultados esperados, para montar o dashboard e conferir se ficou certo.
+A planilha pronta está em [planilha/dashboard_vendas.xlsx](planilha/dashboard_vendas.xlsx): aba `Dashboard` com os indicadores e recortes por fórmula e gráficos de receita por mês e por categoria, e aba `vendas_ficticias` com a base em tabela do Excel. O roteiro abaixo mostra como ela foi montada e os resultados esperados, para conferir ou refazer do zero. Se a base mudar, dá para gerar a planilha de novo com `pip install openpyxl` e `python planilha/gerar_planilha.py`.
 
 ## A base
 
