@@ -1,0 +1,49 @@
+name: gerar-planilha
+
+# Manual: gera planilha/dashboard_vendas.xlsx a partir do CSV e commita.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar o openpyxl
+        run: pip install openpyxl
+      - name: Gerar a planilha
+        run: python planilha/gerar_planilha.py
+      - name: Conferir abas, fórmulas, gráficos e total
+        run: |
+          python - <<'PY'
+          from openpyxl import load_workbook
+          wb = load_workbook('planilha/dashboard_vendas.xlsx')
+          assert wb.sheetnames == ['Dashboard', 'vendas_ficticias'], wb.sheetnames
+          dash = wb['Dashboard']
+          dados = wb['vendas_ficticias']
+          assert dados.max_row == 25, dados.max_row
+          total = sum(dados.cell(row=r, column=9).value for r in range(2, 26))
+          print('Total na base:', total)
+          assert total == 96350.0, total
+          assert str(dash['B5'].value).startswith('=SUM('), dash['B5'].value
+          assert str(dash['B11'].value).startswith('=SUMIF('), dash['B11'].value
+          print('Gráficos no Dashboard:', len(dash._charts))
+          assert len(dash._charts) == 2
+          PY
+      - name: Commitar a planilha gerada
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add planilha/dashboard_vendas.xlsx
+          if git diff --cached --quiet; then
+            echo "Planilha sem alterações."
+          else
+            git commit -m "Gera planilha do dashboard a partir do CSV"
+            git push
+          fi
