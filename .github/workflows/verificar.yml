@@ -1,0 +1,39 @@
+name: verificar
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  conferir-dados:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Conferir o CSV (linhas, contas e totais do README)
+        run: |
+          python - <<'PY'
+          import csv
+          from decimal import Decimal
+
+          def numero(texto):
+              return Decimal(texto.replace('.', '').replace(',', '.'))
+
+          with open('dados/vendas_ficticias.csv', encoding='utf-8') as arquivo:
+              linhas = list(csv.DictReader(arquivo, delimiter=';'))
+
+          assert len(linhas) == 24, len(linhas)
+          total = Decimal('0')
+          itens = 0
+          for linha in linhas:
+              quantidade = int(linha['quantidade'])
+              esperado = quantidade * numero(linha['valor_unitario'])
+              assert numero(linha['valor_total']) == esperado, linha
+              total += numero(linha['valor_total'])
+              itens += quantidade
+          print(f'{len(linhas)} vendas, {itens} itens, total R$ {total}')
+          assert itens == 131, itens
+          assert total == Decimal('96350.00'), total
+          PY
